@@ -1,0 +1,122 @@
+; Pure Kotoba S-form Companion Ontology for cloud-itonami/app-itonami-cloud-itonami-isco-9331
+; Conforms to kotoba/oac/v1 S-form (zero EDN reader tags, Data != Authority).
+; Primary executable OSDK SSOT: osdk/ontology.mts + osdk/runtime.mts
+
+(ontology cloud.itonami.handpedalvehicledispatch.ontology
+  (:version 1)
+  (:schema-version "kotoba/oac/v1")
+  (:status :active-companion)
+  (:as-of "2026-12-15")
+  (:authority "cloud-itonami/app-itonami-cloud-itonami-isco-9331")
+  (:iri-base "https://itonami.cloud/ns/hand-pedal-vehicle-dispatch#")
+
+  (class :hand-pedal-vehicle-dispatch/DriverRoster
+    (:extends [:kotoba/Resource])
+    (:implements [:hand-pedal-vehicle-dispatch/DomainGovernedArtifact])
+    (:primary-key :hand-pedal-vehicle-dispatch/entityId)
+    (:required [:hand-pedal-vehicle-dispatch/entityId :hand-pedal-vehicle-dispatch/driverName :hand-pedal-vehicle-dispatch/licenseCategory :hand-pedal-vehicle-dispatch/availabilityStatus :hand-pedal-vehicle-dispatch/yearsOfService :hand-pedal-vehicle-dispatch/registrationTimestamp])
+    (:invariant "A DriverRoster entry must have a valid licenseCategory and availabilityStatus; suspended drivers cannot be assigned to new trips.")
+    (:meaning "governed-entity"))
+
+  (class :hand-pedal-vehicle-dispatch/TripRecord
+    (:extends [:kotoba/Resource])
+    (:implements [:hand-pedal-vehicle-dispatch/DomainGovernedArtifact])
+    (:primary-key :hand-pedal-vehicle-dispatch/entityId)
+    (:required [:hand-pedal-vehicle-dispatch/entityId :hand-pedal-vehicle-dispatch/tripFare :hand-pedal-vehicle-dispatch/passengerCount :hand-pedal-vehicle-dispatch/routeDescription :hand-pedal-vehicle-dispatch/incidentFlag :hand-pedal-vehicle-dispatch/departureTimestamp])
+    (:invariant "Every TripRecord must be linked to exactly one DriverRoster; tripFare must be non-negative; incidentFlag=true requires a linked SafetyConcer")
+    (:meaning "audit-ledger-entry"))
+
+  (class :hand-pedal-vehicle-dispatch/SafetyConcern
+    (:extends [:kotoba/Resource])
+    (:implements [:hand-pedal-vehicle-dispatch/DomainGovernedArtifact])
+    (:primary-key :hand-pedal-vehicle-dispatch/entityId)
+    (:required [:hand-pedal-vehicle-dispatch/entityId :hand-pedal-vehicle-dispatch/concernSeverity :hand-pedal-vehicle-dispatch/concernDescription :hand-pedal-vehicle-dispatch/resolved :hand-pedal-vehicle-dispatch/reportedTimestamp :hand-pedal-vehicle-dispatch/resolutionTimestamp])
+    (:invariant "A SafetyConcern with severity 'critical' or 'high' must have a corresponding binding GovernorDirective before resolution.")
+    (:meaning "governor-gated-entity"))
+
+  (class :hand-pedal-vehicle-dispatch/MaintenanceOrder
+    (:extends [:kotoba/Resource])
+    (:implements [:hand-pedal-vehicle-dispatch/DomainGovernedArtifact])
+    (:primary-key :hand-pedal-vehicle-dispatch/entityId)
+    (:required [:hand-pedal-vehicle-dispatch/entityId :hand-pedal-vehicle-dispatch/vehicleIdentifier :hand-pedal-vehicle-dispatch/estimatedCost :hand-pedal-vehicle-dispatch/orderStatus :hand-pedal-vehicle-dispatch/scheduledDate :hand-pedal-vehicle-dispatch/completionDate])
+    (:invariant "A MaintenanceOrder cannot transition to 'completed' without a completionDate; estimatedCost must be positive.")
+    (:meaning "operational-work-order"))
+
+  (class :hand-pedal-vehicle-dispatch/GovernorDirective
+    (:extends [:kotoba/Resource])
+    (:implements [:hand-pedal-vehicle-dispatch/DomainGovernedArtifact])
+    (:primary-key :hand-pedal-vehicle-dispatch/entityId)
+    (:required [:hand-pedal-vehicle-dispatch/entityId :hand-pedal-vehicle-dispatch/directiveType :hand-pedal-vehicle-dispatch/directiveRationale :hand-pedal-vehicle-dispatch/binding :hand-pedal-vehicle-dispatch/issuedTimestamp :hand-pedal-vehicle-dispatch/expiryTimestamp])
+    (:invariant "A binding GovernorDirective must have a directiveRationale; non-binding directives may expire without rationale.")
+    (:meaning "governance-constraint"))
+
+  (class :hand-pedal-vehicle-dispatch/DispatchAdvisorLog
+    (:extends [:kotoba/Resource])
+    (:implements [:hand-pedal-vehicle-dispatch/DomainGovernedArtifact])
+    (:primary-key :hand-pedal-vehicle-dispatch/entityId)
+    (:required [:hand-pedal-vehicle-dispatch/entityId :hand-pedal-vehicle-dispatch/recommendationType :hand-pedal-vehicle-dispatch/confidenceScore :hand-pedal-vehicle-dispatch/recommendationText :hand-pedal-vehicle-dispatch/acceptedByGovernor :hand-pedal-vehicle-dispatch/generatedTimestamp])
+    (:invariant "confidenceScore must be in [0.0, 1.0]; acceptedByGovernor=true requires a linked binding GovernorDirective.")
+    (:meaning "advisory-record"))
+
+  (relation :hand-pedal-vehicle-dispatch/driverAssignedToTrip
+    (:from :hand-pedal-vehicle-dispatch/DriverRoster)
+    (:to :hand-pedal-vehicle-dispatch/TripRecord)
+    (:foreign-key :hand-pedal-vehicle-dispatch/entityId))
+
+  (relation :hand-pedal-vehicle-dispatch/tripGeneratedSafetyConcern
+    (:from :hand-pedal-vehicle-dispatch/TripRecord)
+    (:to :hand-pedal-vehicle-dispatch/SafetyConcern)
+    (:foreign-key :hand-pedal-vehicle-dispatch/entityId))
+
+  (relation :hand-pedal-vehicle-dispatch/driverLinkedToMaintenanceOrder
+    (:from :hand-pedal-vehicle-dispatch/DriverRoster)
+    (:to :hand-pedal-vehicle-dispatch/MaintenanceOrder)
+    (:foreign-key :hand-pedal-vehicle-dispatch/entityId))
+
+  (relation :hand-pedal-vehicle-dispatch/governorDirectiveConstrainsAdvisorLog
+    (:from :hand-pedal-vehicle-dispatch/GovernorDirective)
+    (:to :hand-pedal-vehicle-dispatch/DispatchAdvisorLog)
+    (:foreign-key :hand-pedal-vehicle-dispatch/entityId))
+
+  (relation :hand-pedal-vehicle-dispatch/advisorLogInformsTripRecord
+    (:from :hand-pedal-vehicle-dispatch/DispatchAdvisorLog)
+    (:to :hand-pedal-vehicle-dispatch/TripRecord)
+    (:foreign-key :hand-pedal-vehicle-dispatch/entityId))
+
+  (action :hand-pedal-vehicle-dispatch/register-driver-roster-entry
+    (:target :hand-pedal-vehicle-dispatch/DriverRoster)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Registers a new hand/pedal vehicle driver into the dispatch roster with license and availability details."))
+
+  (action :hand-pedal-vehicle-dispatch/log-trip-fare-and-incident
+    (:target :hand-pedal-vehicle-dispatch/TripRecord)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Records a completed trip with fare, passenger count, and any incident flags for audit-ledger compliance."))
+
+  (action :hand-pedal-vehicle-dispatch/surface-safety-concern
+    (:target :hand-pedal-vehicle-dispatch/SafetyConcern)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Creates a new safety concern record from a driver or automated sensor, routed to governor review."))
+
+  (action :hand-pedal-vehicle-dispatch/issue-maintenance-order
+    (:target :hand-pedal-vehicle-dispatch/MaintenanceOrder)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Issues a maintenance work order for a vehicle, linking it to the responsible driver roster entry."))
+
+  (action :hand-pedal-vehicle-dispatch/emit-governor-directive
+    (:target :hand-pedal-vehicle-dispatch/GovernorDirective)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Issues a binding or advisory directive from the HandPedalDispatchGovernor to constrain actor behavior."))
+
+  (action :hand-pedal-vehicle-dispatch/record-advisor-recommendation
+    (:target :hand-pedal-vehicle-dispatch/DispatchAdvisorLog)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Logs a dispatch recommendation from the advisor with confidence scoring for governor review."))
+
+)

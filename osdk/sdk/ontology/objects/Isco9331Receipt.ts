@@ -1,9 +1,7 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
-import type { DriverRoster } from './DriverRoster.js';
-import type { SafetyConcern } from './SafetyConcern.js';
-import type { DispatchAdvisorLog } from './DispatchAdvisorLog.js';
+import type { Isco9331SchemeEntry } from './Isco9331SchemeEntry.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -17,28 +15,34 @@ import type {
   SingleLinkAccessor as $SingleLinkAccessor,
 } from '@osdk/client';
 
-export namespace TripRecord {
+export namespace Isco9331Receipt {
   export type PropertyKeys =
+    | 'canonicalTargetId'
     | 'createdAt'
-    | 'departureTimestamp'
     | 'egressPermitted'
-    | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'incidentFlag'
-    | 'passengerCount'
-    | 'routeDescription'
-    | 'tripFare'
+    | 'ontologyVerificationState'
+    | 'receiptId'
+    | 'repositoryAnchorId'
+    | 'rootCid'
+    | 'schemeEntryId'
+    | 'storageBackend'
     | 'updatedAt'
-    | 'validationDigest';
+    | 'validationDigest'
+    | 'verifiedAt';
 
   export interface Links {
-    readonly advisorLog: $SingleLinkAccessor<DispatchAdvisorLog>;
-    readonly driverRoster: $SingleLinkAccessor<DriverRoster>;
-    readonly safetyConcerns: SafetyConcern.ObjectSet;
+    readonly schemeEntry: $SingleLinkAccessor<Isco9331SchemeEntry>;
   }
 
   export interface Props {
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -48,21 +52,9 @@ export namespace TripRecord {
     /**
      *   property status: active
      *
-     *   display name: 'DepartureTimestamp'
-     */
-    readonly departureTimestamp: $PropType['timestamp'] | undefined;
-    /**
-     *   property status: active
-     *
      *   display name: 'EgressPermitted'
      */
     readonly egressPermitted: $PropType['boolean'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'EntityId'
-     */
-    readonly entityId: $PropType['string'];
     /**
      *   property status: active
      *
@@ -78,27 +70,39 @@ export namespace TripRecord {
     /**
      *   property status: active
      *
-     *   display name: 'IncidentFlag'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly incidentFlag: $PropType['boolean'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'PassengerCount'
+     *   display name: 'ReceiptId'
      */
-    readonly passengerCount: $PropType['integer'] | undefined;
+    readonly receiptId: $PropType['string'];
     /**
      *   property status: active
      *
-     *   display name: 'RouteDescription'
+     *   display name: 'RepositoryAnchorId'
      */
-    readonly routeDescription: $PropType['string'] | undefined;
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'TripFare'
+     *   display name: 'RootCid'
      */
-    readonly tripFare: $PropType['double'] | undefined;
+    readonly rootCid: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'SchemeEntryId'
+     */
+    readonly schemeEntryId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'StorageBackend'
+     */
+    readonly storageBackend: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -111,38 +115,44 @@ export namespace TripRecord {
      *   display name: 'ValidationDigest'
      */
     readonly validationDigest: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'VerifiedAt'
+     */
+    readonly verifiedAt: $PropType['timestamp'] | undefined;
   }
   export type StrictProps = Props;
 
-  export interface ObjectSet extends $ObjectSet<TripRecord, TripRecord.ObjectSet> {}
+  export interface ObjectSet extends $ObjectSet<Isco9331Receipt, Isco9331Receipt.ObjectSet> {}
 
   export type OsdkInstance<
     OPTIONS extends never | '$rid' = never,
-    K extends keyof TripRecord.Props = keyof TripRecord.Props,
-  > = $Osdk.Instance<TripRecord, OPTIONS, K>;
+    K extends keyof Isco9331Receipt.Props = keyof Isco9331Receipt.Props,
+  > = $Osdk.Instance<Isco9331Receipt, OPTIONS, K>;
 
   /** @deprecated use OsdkInstance */
   export type OsdkObject<
     OPTIONS extends never | '$rid' = never,
-    K extends keyof TripRecord.Props = keyof TripRecord.Props,
+    K extends keyof Isco9331Receipt.Props = keyof Isco9331Receipt.Props,
   > = OsdkInstance<OPTIONS, K>;
 }
 
-export interface TripRecord extends $ObjectTypeDefinition {
+export interface Isco9331Receipt extends $ObjectTypeDefinition {
   osdkMetadata: typeof $osdkMetadata;
   type: 'object';
-  apiName: 'TripRecord';
-  primaryKeyApiName: 'entityId';
+  apiName: 'Isco9331Receipt';
+  primaryKeyApiName: 'receiptId';
   primaryKeyType: 'string';
   __DefinitionMetadata?: {
-    objectSet: TripRecord.ObjectSet;
-    props: TripRecord.Props;
-    linksType: TripRecord.Links;
-    strictProps: TripRecord.StrictProps;
-    requiredProps: 'entityId';
-    apiName: 'TripRecord';
-    description: 'A logged trip including fare, route, passenger count, and incident flags.';
-    displayName: 'Trip Record';
+    objectSet: Isco9331Receipt.ObjectSet;
+    props: Isco9331Receipt.Props;
+    linksType: Isco9331Receipt.Links;
+    strictProps: Isco9331Receipt.StrictProps;
+    requiredProps: 'receiptId';
+    apiName: 'Isco9331Receipt';
+    description: 'Content-addressed CARv2 / B2 persistence receipt for ISCO-9331.';
+    displayName: 'ISCO-9331 Yataverse Receipt';
     icon: {
       type: 'blueprint';
       color: '#2D72D2';
@@ -150,20 +160,24 @@ export interface TripRecord extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      advisorLog: $ObjectMetadata.Link<DispatchAdvisorLog, false>;
-      driverRoster: $ObjectMetadata.Link<DriverRoster, false>;
-      safetyConcerns: $ObjectMetadata.Link<SafetyConcern, true>;
+      schemeEntry: $ObjectMetadata.Link<Isco9331SchemeEntry, false>;
     };
     pluralDisplayName: '';
-    primaryKeyApiName: 'entityId';
+    primaryKeyApiName: 'receiptId';
     primaryKeyType: 'string';
     properties: {
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -173,21 +187,9 @@ export interface TripRecord extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'DepartureTimestamp'
-       */
-      departureTimestamp: $PropertyDef<'timestamp', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
        *   display name: 'EgressPermitted'
        */
       egressPermitted: $PropertyDef<'boolean', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'EntityId'
-       */
-      entityId: $PropertyDef<'string', 'non-nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -203,27 +205,39 @@ export interface TripRecord extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'IncidentFlag'
+       *   display name: 'OntologyVerificationState'
        */
-      incidentFlag: $PropertyDef<'boolean', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'PassengerCount'
+       *   display name: 'ReceiptId'
        */
-      passengerCount: $PropertyDef<'integer', 'nullable', 'single'>;
+      receiptId: $PropertyDef<'string', 'non-nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'RouteDescription'
+       *   display name: 'RepositoryAnchorId'
        */
-      routeDescription: $PropertyDef<'string', 'nullable', 'single'>;
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'TripFare'
+       *   display name: 'RootCid'
        */
-      tripFare: $PropertyDef<'double', 'nullable', 'single'>;
+      rootCid: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'SchemeEntryId'
+       */
+      schemeEntryId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'StorageBackend'
+       */
+      storageBackend: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -236,22 +250,28 @@ export interface TripRecord extends $ObjectTypeDefinition {
        *   display name: 'ValidationDigest'
        */
       validationDigest: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'VerifiedAt'
+       */
+      verifiedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
     };
-    rid: 'ri.TripRecord';
+    rid: 'ri.Isco9331Receipt';
     status: 'ACTIVE';
-    titleProperty: 'entityId';
+    titleProperty: 'receiptId';
     type: 'object';
     visibility: undefined;
   };
 }
 
-export const TripRecord = {
+export const Isco9331Receipt = {
   type: 'object',
-  apiName: 'TripRecord',
+  apiName: 'Isco9331Receipt',
   osdkMetadata: $osdkMetadata,
-  primaryKeyApiName: 'entityId',
+  primaryKeyApiName: 'receiptId',
   primaryKeyType: 'string',
   internalDoNotUseMetadata: {
-    rid: 'ri.TripRecord',
+    rid: 'ri.Isco9331Receipt',
   },
-} satisfies TripRecord & { internalDoNotUseMetadata: { rid: string } } as TripRecord;
+} satisfies Isco9331Receipt & { internalDoNotUseMetadata: { rid: string } } as Isco9331Receipt;
